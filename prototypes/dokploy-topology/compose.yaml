@@ -1,0 +1,156 @@
+# Home Drive — Dokploy Stack Topology & Resource Budget Prototype
+# Target Host: Ubuntu Home Server (3 GB usable RAM, 512 GB NVMe)
+
+name: home-drive
+
+networks:
+  # Internal isolated network for backend, database, and object storage
+  internal-net:
+    driver: bridge
+    internal: true
+  # Traefik / Dokploy public routing network
+  dokploy-network:
+    external: true
+
+volumes:
+  postgres_data:
+    driver: local
+  minio_data:
+    driver: local
+
+services:
+  # 1. Database — PostgreSQL Metadata Store
+  postgres:
+    image: postgres:16-alpine
+    container_name: homedrive-postgres
+    restart: unless-stopped
+    networks:
+      - internal-net
+    environment:
+      POSTGRES_DB: homedrive
+      POSTGRES_USER: homedrive
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          cpus: '0.75'
+          memory: 384M
+        reservations:
+          memory: 128M
+    command: >
+      postgres
+        -c shared_buffers=64MB
+        -c work_mem=4MB
+        -c max_connections=25
+        -c effective_cache_size=192MB
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U homedrive"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 2. Object Storage — Private MinIO Instance
+  minio:
+    image: minio/minio:RELEASE.2024-05-28T17-19-04Z
+    container_name: homedrive-minio
+    restart: unless-stopped
+    networks:
+      - internal-net
+    environment:
+      MINIO_ROOT_USER_FILE: /run/secrets/minio_root_user
+      MINIO_ROOT_PASSWORD_FILE: /run/secrets/minio_root_password
+    secrets:
+      - minio_root_user
+      - minio_root_password
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+        reservations:
+          memory: 192M
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  # 3. Application API — Go Stateless Backend
+  backend:
+    image: homedrive-backend:latest
+    container_name: homedrive-backend
+    restart: unless-stopped
+    networks:
+      - internal-net
+      - dokploy-network
+    environment:
+      GOMEMLIMIT: 320MiB
+      GOMAXPROCS: 2
+      PORT: 8080
+      DATABASE_URL: postgres://homedrive@postgres:5432/homedrive?sslmode=disable
+      MINIO_ENDPOINT: minio:9000
+    secrets:
+      - db_password
+      - minio_root_user
+      - minio_root_password
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 384M
+        reservations:
+          memory: 96M
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.homedrive-api.rule=Host(`drive.home.example.com`) && PathPrefix(`/api`)"
+      - "traefik.http.routers.homedrive-api.entrypoints=websecure"
+      - "traefik.http.routers.homedrive-api.tls=true"
+
+  # 4. User Interface — Next.js Standalone Frontend
+  frontend:
+    image: homedrive-frontend:latest
+    container_name: homedrive-frontend
+    restart: unless-stopped
+    networks:
+      - dokploy-network
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      NEXT_PUBLIC_API_URL: https://drive.home.example.com/api
+    deploy:
+      resources:
+        limits:
+          cpus: '0.75'
+          memory: 512M
+        reservations:
+          memory: 128M
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/api/health', (r) => r.statusCode === 200 ? process.exit(0) : process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.homedrive-ui.rule=Host(`drive.home.example.com`)"
+      - "traefik.http.routers.homedrive-ui.entrypoints=websecure"
+      - "traefik.http.routers.homedrive-ui.tls=true"
+
+secrets:
+  db_password:
+    external: true
+  minio_root_user:
+    external: true
+  minio_root_password:
+    external: true
