@@ -1,0 +1,272 @@
+<style>
+  #hd-calm {
+    --hd-bg: light-dark(#f5f6f8, #0f1115);
+    --hd-surface: light-dark(#ffffff, #1a1d23);
+    --hd-soft: light-dark(#eef1f5, #252a32);
+    --hd-text: light-dark(#24272c, #f1f3f6);
+    --hd-muted: light-dark(#737a84, #9da6b2);
+    --hd-line: light-dark(#e3e6ea, #333944);
+    --hd-blue: light-dark(#3975e9, #7fa9ff);
+    --hd-blue-soft: light-dark(#e8f0ff, #1e3154);
+    --hd-peach: light-dark(#f8e9df, #452f29);
+    --hd-sage: light-dark(#e3efe8, #243d31);
+    --hd-lilac: light-dark(#ece7f8, #342c49);
+    --hd-shadow: light-dark(rgb(28 34 43 / 9%), rgb(0 0 0 / 32%));
+    color-scheme: light dark;
+    color: var(--hd-text);
+    width: 100%;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  #hd-calm * { box-sizing: border-box; }
+  #hd-calm button, #hd-calm input, #hd-calm select { font: inherit; }
+  #hd-calm button { cursor: pointer; }
+  #hd-calm .hd-controls { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  #hd-calm .hd-field { display: grid; gap: 4px; min-width: 185px; }
+  #hd-calm .hd-field span { color: var(--hd-muted); font-size: 12px; }
+  #hd-calm .hd-field select { min-height: 38px; padding: 0 32px 0 10px; border: 1px solid var(--hd-line); border-radius: 10px; color: var(--hd-text); background: var(--hd-surface); }
+  #hd-calm .hd-device { margin-left: auto; display: flex; gap: 3px; padding: 3px; border: 1px solid var(--hd-line); border-radius: 10px; background: var(--hd-surface); }
+  #hd-calm .hd-device button, #hd-calm .hd-variants button { border: 0; border-radius: 7px; padding: 7px 10px; color: var(--hd-muted); background: transparent; }
+  #hd-calm .hd-device button[aria-pressed="true"] { color: var(--hd-blue); background: var(--hd-blue-soft); }
+  #hd-calm .hd-frame { overflow: hidden; width: 100%; min-height: 660px; border: 1px solid var(--hd-line); border-radius: 20px; background: var(--hd-bg); box-shadow: 0 20px 50px var(--hd-shadow); }
+  #hd-calm .hd-frame.is-phone { max-width: 390px; min-height: 730px; margin-inline: auto; }
+  #hd-calm .hd-app { position: relative; display: grid; grid-template-columns: 196px minmax(0, 1fr); min-height: 660px; }
+  #hd-calm .hd-sidebar { display: flex; flex-direction: column; padding: 20px 12px 14px; border-right: 1px solid var(--hd-line); background: var(--hd-surface); }
+  #hd-calm .hd-brand { display: flex; align-items: center; gap: 9px; padding: 0 8px 20px; font-weight: 500; }
+  #hd-calm .hd-mark { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 9px; color: var(--hd-blue); background: var(--hd-blue-soft); font-size: 14px; }
+  #hd-calm .hd-new { width: 100%; min-height: 40px; border: 0; border-radius: 11px; color: light-dark(#ffffff, #101722); background: var(--hd-blue); font-weight: 500; }
+  #hd-calm .hd-nav { display: grid; gap: 3px; margin-top: 16px; }
+  #hd-calm .hd-nav button { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 38px; padding: 0 9px; border: 0; border-radius: 9px; color: var(--hd-muted); background: transparent; text-align: left; }
+  #hd-calm .hd-nav button.is-active { color: var(--hd-text); background: var(--hd-soft); }
+  #hd-calm .hd-nav i { width: 20px; text-align: center; font-style: normal; }
+  #hd-calm .hd-capacity { margin-top: auto; padding: 12px 8px; color: var(--hd-muted); font-size: 12px; }
+  #hd-calm .hd-meter { height: 4px; margin: 8px 0; overflow: hidden; border-radius: 4px; background: var(--hd-line); }
+  #hd-calm .hd-meter i { display: block; width: 42%; height: 100%; background: var(--hd-blue); }
+  #hd-calm .hd-content { min-width: 0; padding-bottom: 64px; }
+  #hd-calm .hd-top { display: flex; align-items: center; gap: 12px; padding: 15px 22px; }
+  #hd-calm .hd-top-brand { display: flex; align-items: center; gap: 8px; min-width: 146px; font-weight: 500; }
+  #hd-calm .hd-top-nav { display: flex; gap: 3px; }
+  #hd-calm .hd-top-nav button { min-height: 36px; padding: 0 10px; border: 0; border-radius: 9px; color: var(--hd-muted); background: transparent; }
+  #hd-calm .hd-top-nav button:hover { color: var(--hd-text); background: var(--hd-soft); }
+  #hd-calm .hd-search { flex: 1; display: flex; align-items: center; gap: 8px; max-width: 620px; min-height: 40px; padding: 0 13px; border-radius: 12px; color: var(--hd-muted); background: var(--hd-surface); }
+  #hd-calm .hd-search input { width: 100%; border: 0; outline: 0; color: var(--hd-text); background: transparent; }
+  #hd-calm .hd-avatar { width: 36px; height: 36px; border: 0; border-radius: 50%; color: light-dark(#ffffff, #101722); background: var(--hd-blue); font-weight: 500; }
+  #hd-calm .hd-page { padding: 10px 28px 30px; }
+  #hd-calm .hd-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+  #hd-calm .hd-heading h1 { margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -0.02em; }
+  #hd-calm .hd-heading p { margin: 5px 0 0; color: var(--hd-muted); }
+  #hd-calm .hd-view { display: flex; gap: 3px; padding: 3px; border: 1px solid var(--hd-line); border-radius: 9px; background: var(--hd-surface); }
+  #hd-calm .hd-view button { border: 0; border-radius: 6px; padding: 6px 8px; color: var(--hd-muted); background: transparent; }
+  #hd-calm .hd-view button[aria-pressed="true"] { color: var(--hd-blue); background: var(--hd-blue-soft); }
+  #hd-calm .hd-section-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; }
+  #hd-calm .hd-section-head h2 { margin: 0; font-size: 15px; font-weight: 500; }
+  #hd-calm .hd-section-head button { border: 0; color: var(--hd-blue); background: transparent; }
+  #hd-calm .hd-folders { display: grid; grid-template-columns: repeat(3, minmax(130px, 1fr)); gap: 11px; margin-bottom: 26px; }
+  #hd-calm .hd-folder { min-height: 112px; padding: 14px; border: 1px solid var(--hd-line); border-radius: 15px; color: var(--hd-text); background: var(--hd-surface); text-align: left; box-shadow: 0 6px 18px var(--hd-shadow); }
+  #hd-calm .hd-folder:nth-child(2) { background: var(--hd-peach); }
+  #hd-calm .hd-folder:nth-child(3) { background: var(--hd-sage); }
+  #hd-calm .hd-folder-icon { display: block; margin-bottom: 22px; color: var(--hd-blue); font-size: 24px; }
+  #hd-calm .hd-folder strong { display: block; font-weight: 500; }
+  #hd-calm .hd-folder small { color: var(--hd-muted); }
+  #hd-calm .hd-files { overflow: hidden; border: 1px solid var(--hd-line); border-radius: 14px; background: var(--hd-surface); }
+  #hd-calm .hd-row { display: grid; grid-template-columns: minmax(190px, 1fr) 110px 86px; gap: 12px; align-items: center; width: 100%; min-height: 52px; padding: 7px 12px; border: 0; border-bottom: 1px solid var(--hd-line); color: var(--hd-text); background: transparent; text-align: left; }
+  #hd-calm .hd-row:last-child { border-bottom: 0; }
+  #hd-calm .hd-row.is-selected { background: var(--hd-blue-soft); }
+  #hd-calm .hd-file-name { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  #hd-calm .hd-file-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  #hd-calm .hd-check { width: 18px; height: 18px; display: grid; place-items: center; flex: 0 0 auto; border: 1px solid var(--hd-line); border-radius: 50%; color: transparent; background: var(--hd-surface); font-size: 11px; }
+  #hd-calm .hd-row.is-selected .hd-check { border-color: var(--hd-blue); color: light-dark(#ffffff, #101722); background: var(--hd-blue); }
+  #hd-calm .hd-file-icon { width: 34px; height: 34px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 9px; background: var(--hd-soft); }
+  #hd-calm .hd-meta { color: var(--hd-muted); font-size: 13px; }
+  #hd-calm .hd-files.is-grid { display: grid; grid-template-columns: repeat(3, minmax(130px, 1fr)); gap: 10px; overflow: visible; border: 0; background: transparent; }
+  #hd-calm .hd-files.is-grid .hd-row { display: grid; grid-template-columns: 1fr; min-height: 150px; border: 1px solid var(--hd-line); border-radius: 14px; background: var(--hd-surface); }
+  #hd-calm .hd-files.is-grid .hd-file-name { display: grid; grid-template-columns: 1fr; }
+  #hd-calm .hd-files.is-grid .hd-file-icon { width: 100%; height: 76px; font-size: 24px; }
+  #hd-calm .hd-files.is-grid .hd-meta:last-child { display: none; }
+  #hd-calm .hd-rooms { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; margin-bottom: 26px; }
+  #hd-calm .hd-room { min-height: 190px; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; border: 0; border-radius: 18px; color: var(--hd-text); background: var(--hd-blue-soft); text-align: left; }
+  #hd-calm .hd-room.shared { background: var(--hd-lilac); }
+  #hd-calm .hd-room .hd-room-art { align-self: end; font-size: 42px; opacity: .82; }
+  #hd-calm .hd-room h2 { margin: 0 0 4px; font-size: 20px; font-weight: 500; }
+  #hd-calm .hd-room p { margin: 0; color: var(--hd-muted); }
+  #hd-calm .hd-recents { display: grid; grid-template-columns: repeat(3, minmax(130px, 1fr)); gap: 11px; }
+  #hd-calm .hd-recent { min-height: 152px; padding: 10px; border: 1px solid var(--hd-line); border-radius: 14px; color: var(--hd-text); background: var(--hd-surface); text-align: left; }
+  #hd-calm .hd-thumb { height: 92px; display: grid; place-items: center; margin-bottom: 9px; border-radius: 10px; background: var(--hd-soft); font-size: 28px; }
+  #hd-calm .hd-recent strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  #hd-calm .variant-b { display: block; }
+  #hd-calm .variant-b .hd-sidebar { display: none; }
+  #hd-calm .variant-b .hd-top { padding: 14px 28px; border-bottom: 1px solid var(--hd-line); background: var(--hd-surface); }
+  #hd-calm .variant-b .hd-search { order: 3; max-width: 360px; margin-left: auto; background: var(--hd-soft); }
+  #hd-calm .variant-b .hd-avatar { order: 4; }
+  #hd-calm .variant-b .hd-page { max-width: 980px; margin-inline: auto; padding-top: 34px; }
+  #hd-calm .variant-b .hd-heading { margin-bottom: 28px; }
+  #hd-calm .variant-b .hd-heading h1 { font-size: 32px; }
+  #hd-calm .variant-b .hd-rooms { grid-template-columns: 1.35fr 1fr; gap: 18px; }
+  #hd-calm .variant-b .hd-room { min-height: 230px; padding: 24px; }
+  #hd-calm .variant-b .hd-room:first-child { background: linear-gradient(145deg, var(--hd-blue-soft), var(--hd-surface)); }
+  #hd-calm .variant-b .hd-room.shared { background: linear-gradient(145deg, var(--hd-lilac), var(--hd-surface)); }
+  #hd-calm .variant-b .hd-room .hd-room-art { font-size: 54px; }
+  #hd-calm .variant-b .hd-room h2 { font-size: 23px; }
+  #hd-calm .hd-split { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 14px; }
+  #hd-calm .hd-preview-card { align-self: start; padding: 14px; border: 1px solid var(--hd-line); border-radius: 15px; background: var(--hd-surface); }
+  #hd-calm .hd-preview-card .hd-thumb { height: 190px; font-size: 40px; }
+  #hd-calm .hd-preview-card h2 { margin: 12px 0 4px; font-size: 16px; font-weight: 500; }
+  #hd-calm .hd-preview-card p { margin: 0 0 14px; color: var(--hd-muted); font-size: 13px; }
+  #hd-calm .hd-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+  #hd-calm .hd-action { min-height: 36px; padding: 0 11px; border: 1px solid var(--hd-line); border-radius: 9px; color: var(--hd-text); background: var(--hd-surface); }
+  #hd-calm .hd-action.primary { border-color: transparent; color: light-dark(#ffffff, #101722); background: var(--hd-blue); }
+  #hd-calm .hd-state { min-height: 390px; display: grid; place-items: center; padding: 30px; color: var(--hd-muted); text-align: center; }
+  #hd-calm .hd-state strong { display: block; margin: 10px 0 4px; color: var(--hd-text); font-size: 17px; font-weight: 500; }
+  #hd-calm .hd-upload { position: absolute; right: 20px; bottom: 18px; z-index: 5; width: min(340px, calc(100% - 36px)); overflow: hidden; border: 1px solid var(--hd-line); border-radius: 14px; background: var(--hd-surface); box-shadow: 0 18px 40px var(--hd-shadow); }
+  #hd-calm .hd-upload-head { padding: 11px 14px; font-weight: 500; background: var(--hd-soft); }
+  #hd-calm .hd-upload-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--hd-line); }
+  #hd-calm .hd-progress { grid-column: 1 / -1; height: 5px; overflow: hidden; border-radius: 5px; background: var(--hd-line); }
+  #hd-calm .hd-progress i { display: block; width: 64%; height: 100%; background: var(--hd-blue); }
+  #hd-calm .hd-overlay { position: absolute; inset: 0; z-index: 8; display: grid; grid-template-rows: auto 1fr; color: #f5f7fa; background: light-dark(rgb(24 27 32 / 92%), rgb(4 6 9 / 96%)); }
+  #hd-calm .hd-overlay-head { display: flex; align-items: center; gap: 9px; padding: 12px 16px; }
+  #hd-calm .hd-overlay-head strong { flex: 1; font-weight: 500; }
+  #hd-calm .hd-overlay button { min-height: 36px; padding: 0 10px; border: 1px solid rgb(255 255 255 / 25%); border-radius: 9px; color: #f5f7fa; background: transparent; }
+  #hd-calm .hd-doc-wrap { display: grid; place-items: center; padding: 24px; }
+  #hd-calm .hd-doc { width: min(440px, 84%); min-height: 380px; padding: 34px; color: #29313a; background: #fbfbfc; box-shadow: 0 16px 50px rgb(0 0 0 / 40%); }
+  #hd-calm .hd-doc h2 { font-weight: 500; }
+  #hd-calm .hd-doc p { color: #626b76; }
+  #hd-calm .hd-login-wrap { min-height: 660px; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 20% 16%, var(--hd-blue-soft), transparent 38%), var(--hd-bg); }
+  #hd-calm .hd-login { width: min(380px, 100%); padding: 30px; border: 1px solid var(--hd-line); border-radius: 18px; background: var(--hd-surface); box-shadow: 0 18px 50px var(--hd-shadow); }
+  #hd-calm .hd-login h1 { margin: 18px 0 6px; font-size: 24px; font-weight: 500; }
+  #hd-calm .hd-login p { color: var(--hd-muted); }
+  #hd-calm .hd-google { width: 100%; min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 24px; border: 1px solid var(--hd-line); border-radius: 10px; color: var(--hd-text); background: var(--hd-surface); font-weight: 500; }
+  #hd-calm .hd-google-mark { width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid var(--hd-line); border-radius: 50%; color: #4285f4; background: #ffffff; font-family: Arial, sans-serif; font-weight: 700; }
+  #hd-calm .hd-invite-note { display: flex; gap: 9px; align-items: start; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hd-line); color: var(--hd-muted); font-size: 13px; }
+  #hd-calm .hd-invite-note i { color: var(--hd-blue); font-style: normal; }
+  #hd-calm .hd-mobile-nav { display: none; }
+  #hd-calm .hd-mobile-add { display: none; }
+  #hd-calm .hd-toast { position: absolute; left: 50%; bottom: 18px; z-index: 10; transform: translateX(-50%); width: max-content; max-width: calc(100% - 28px); padding: 9px 13px; border-radius: 10px; color: var(--hd-surface); background: var(--hd-text); box-shadow: 0 8px 20px var(--hd-shadow); }
+  #hd-calm .hd-variants { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; width: min(520px, calc(100% - 20px)); margin: 12px auto 0; padding: 5px; border: 1px solid var(--hd-line); border-radius: 12px; background: var(--hd-surface); box-shadow: 0 8px 22px var(--hd-shadow); }
+  #hd-calm .hd-variant-name { text-align: center; font-weight: 500; }
+  #hd-calm .hd-variant-name small { display: block; color: var(--hd-muted); font-weight: 400; }
+  #hd-calm .hd-frame.is-phone .hd-app { display: block; min-height: 730px; }
+  #hd-calm .hd-frame.is-phone .hd-sidebar { display: none; }
+  #hd-calm .hd-frame.is-phone .hd-content { padding-bottom: 74px; }
+  #hd-calm .hd-frame.is-phone .hd-top { padding: 10px 12px; }
+  #hd-calm .hd-frame.is-phone .hd-search { min-width: 0; }
+  #hd-calm .hd-frame.is-phone .hd-page { padding: 10px 14px 28px; }
+  #hd-calm .hd-frame.is-phone .hd-heading { align-items: start; margin-bottom: 18px; }
+  #hd-calm .hd-frame.is-phone .hd-heading h1 { font-size: 22px; }
+  #hd-calm .hd-frame.is-phone .hd-folders { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #hd-calm .hd-frame.is-phone .hd-folder:nth-child(3) { display: none; }
+  #hd-calm .hd-frame.is-phone .hd-row { grid-template-columns: minmax(0, 1fr) 76px; }
+  #hd-calm .hd-frame.is-phone .hd-row .hd-meta:last-child { display: none; }
+  #hd-calm .hd-frame.is-phone .hd-files.is-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #hd-calm .hd-frame.is-phone .hd-rooms { grid-template-columns: 1fr; }
+  #hd-calm .hd-frame.is-phone .hd-room { min-height: 150px; }
+  #hd-calm .hd-frame.is-phone .hd-recents { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #hd-calm .hd-frame.is-phone .hd-recent:last-child { display: none; }
+  #hd-calm .hd-frame.is-phone .hd-split { display: block; }
+  #hd-calm .hd-frame.is-phone .hd-preview-card { display: none; }
+  #hd-calm .hd-frame.is-phone .hd-mobile-nav { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; display: grid; grid-template-columns: repeat(5, 1fr); min-height: 62px; border-top: 1px solid var(--hd-line); background: var(--hd-surface); }
+  #hd-calm .hd-mobile-nav button { border: 0; color: var(--hd-muted); background: transparent; font-size: 11px; }
+  #hd-calm .hd-mobile-nav button i { display: block; margin-bottom: 2px; font-size: 18px; font-style: normal; }
+  #hd-calm .hd-mobile-nav button.is-active { color: var(--hd-blue); }
+  #hd-calm .hd-frame.is-phone .hd-mobile-add { position: absolute; right: 16px; bottom: 78px; z-index: 7; display: flex; align-items: center; gap: 7px; min-height: 46px; padding: 0 16px; border: 0; border-radius: 14px; color: light-dark(#ffffff, #101722); background: var(--hd-blue); box-shadow: 0 10px 24px var(--hd-shadow); font-weight: 500; }
+  #hd-calm .hd-frame.is-phone .hd-mobile-add i { font-size: 20px; font-style: normal; }
+  #hd-calm .hd-frame.is-phone .hd-doc { width: 94%; min-height: 440px; padding: 25px; }
+  #hd-calm .hd-frame.is-phone .hd-login-wrap { min-height: 730px; }
+  #hd-calm .hd-frame.is-phone .variant-b .hd-top { padding: 10px 12px; }
+  #hd-calm .hd-frame.is-phone .variant-b .hd-top-brand { min-width: 0; }
+  #hd-calm .hd-frame.is-phone .variant-b .hd-top-brand b { display: none; }
+  #hd-calm .hd-frame.is-phone .variant-b .hd-top-nav { display: none; }
+  #hd-calm .hd-frame.is-phone .variant-b .hd-search { order: initial; margin-left: 0; }
+  #hd-calm .hd-frame.is-phone .variant-b .hd-page { padding-top: 22px; }
+  #hd-calm .hd-frame.is-phone .variant-b .hd-heading h1 { font-size: 27px; }
+  #hd-calm .hd-frame.is-phone .variant-b .hd-rooms { grid-template-columns: 1fr; gap: 12px; }
+  #hd-calm .hd-frame.is-phone .variant-b .hd-room { min-height: 160px; padding: 18px; }
+  @media (max-width: 620px) { #hd-calm .hd-device { width: 100%; margin-left: 0; } #hd-calm .hd-device button { flex: 1; } }
+</style>
+
+<section id="hd-calm" aria-label="Home Drive calm household library prototype">
+  <div class="hd-controls">
+    <label class="hd-field"><span>State to inspect</span><select id="hd-calm-state"><option value="browse">Browse Personal Library</option><option value="home">Household home</option><option value="shared">Shared Library</option><option value="recent">Recent Files</option><option value="upload">Upload and recovery</option><option value="preview">File preview</option><option value="recycle">Recycle Bin</option><option value="empty">Empty Folder</option><option value="error">Connection error</option><option value="signin">Sign in</option></select></label>
+    <div class="hd-device" aria-label="Viewport"><button type="button" data-device="desktop" aria-pressed="true">Desktop</button><button type="button" data-device="phone" aria-pressed="false">Phone</button></div>
+  </div>
+  <div class="hd-frame" id="hd-calm-frame"></div>
+  <div class="hd-variants"><button type="button" id="hd-calm-prev" aria-label="Previous direction">←</button><div class="hd-variant-name" id="hd-calm-label"></div><button type="button" id="hd-calm-next" aria-label="Next direction">→</button></div>
+</section>
+
+<script>
+(() => {
+  const root = document.getElementById('hd-calm');
+  const frame = document.getElementById('hd-calm-frame');
+  const statePicker = document.getElementById('hd-calm-state');
+  const variants = [
+    { key: 'A', name: 'Quiet library', note: 'Folder-first browsing with a compact File list' },
+    { key: 'B', name: 'Household home', note: 'Personal and Shared Libraries feel like distinct rooms' },
+    { key: 'C', name: 'Focused canvas', note: 'Airy browsing with details only after selection' }
+  ];
+  const model = { variant: 'A', screen: 'browse', device: 'desktop', view: 'list', selected: ['Passport scans.pdf'], toast: '' };
+  const files = [
+    ['🖼', 'Garden renovation.jpg', 'Yesterday', '4.8 MB'],
+    ['📄', 'Passport scans.pdf', 'Aug 10', '2.1 MB'],
+    ['🎵', 'Family recording.mp3', 'Aug 3', '18 MB'],
+    ['📝', 'Router notes.txt', 'Jul 29', '12 KB']
+  ];
+  const recycled = [['🖼', 'Old receipt.jpg', 'Deleted yesterday', '1.2 MB'], ['📁', 'Tax 2023', 'Deleted Aug 6', '—']];
+  const safe = value => String(value).replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[c]));
+
+  function sidebar() {
+    const active = model.screen === 'shared' ? 'shared' : model.screen === 'recent' ? 'recent' : model.screen === 'recycle' ? 'recycle' : 'personal';
+    return `<aside class="hd-sidebar"><div class="hd-brand"><span class="hd-mark">◆</span>Home Drive</div><button type="button" class="hd-new" data-action="upload">＋ Add</button><nav class="hd-nav" aria-label="Home Drive"><button type="button" data-go="home"><i>⌂</i>Home</button><button type="button" data-go="browse" class="${active === 'personal' ? 'is-active' : ''}"><i>◫</i>Personal</button><button type="button" data-go="shared" class="${active === 'shared' ? 'is-active' : ''}"><i>♡</i>Shared</button><button type="button" data-go="recent" class="${active === 'recent' ? 'is-active' : ''}"><i>◷</i>Recent</button><button type="button" data-go="recycle" class="${active === 'recycle' ? 'is-active' : ''}"><i>♲</i>Recycle Bin</button></nav><div class="hd-capacity"><div class="hd-meter"><i></i></div>214 GB of 512 GB used</div></aside>`;
+  }
+  function topbar() {
+    const householdNav = model.variant === 'B' ? `<div class="hd-top-brand"><span class="hd-mark">◆</span><b>Home Drive</b></div><nav class="hd-top-nav" aria-label="Libraries"><button type="button" data-go="home">Home</button><button type="button" data-go="browse">Personal</button><button type="button" data-go="shared">Shared</button></nav>` : '';
+    return `<header class="hd-top">${householdNav}<label class="hd-search">⌕<input aria-label="Search by filename" placeholder="Search Home Drive"></label><button type="button" class="hd-avatar" aria-label="Member menu">SL</button></header>`;
+  }
+  function mobileNav() { return `<nav class="hd-mobile-nav" aria-label="Mobile navigation"><button type="button" data-go="home" class="${model.screen === 'home' ? 'is-active' : ''}"><i>⌂</i>Home</button><button type="button" data-go="browse" class="${model.screen === 'browse' ? 'is-active' : ''}"><i>◫</i>Personal</button><button type="button" data-go="shared" class="${model.screen === 'shared' ? 'is-active' : ''}"><i>♡</i>Shared</button><button type="button" data-go="recent" class="${model.screen === 'recent' ? 'is-active' : ''}"><i>◷</i>Recent</button><button type="button" data-go="recycle" class="${model.screen === 'recycle' ? 'is-active' : ''}"><i>♲</i>Bin</button></nav><button type="button" class="hd-mobile-add" data-action="upload"><i>＋</i>Add</button>`; }
+  function folders() { return `<div class="hd-section-head"><h2>Folders</h2><button type="button">See all</button></div><div class="hd-folders"><button type="button" class="hd-folder"><span class="hd-folder-icon">▰</span><strong>Household documents</strong><small>18 items</small></button><button type="button" class="hd-folder"><span class="hd-folder-icon">▰</span><strong>Travel</strong><small>9 items</small></button><button type="button" class="hd-folder"><span class="hd-folder-icon">▰</span><strong>Memories</strong><small>42 items</small></button></div>`; }
+  function fileRows(items) { return `<div class="hd-files ${model.view === 'grid' ? 'is-grid' : ''}">${items.map(file => `<button type="button" class="hd-row ${model.selected.includes(file[1]) ? 'is-selected' : ''}" data-file="${safe(file[1])}" aria-pressed="${model.selected.includes(file[1])}"><span class="hd-file-name"><span class="hd-check">✓</span><span class="hd-file-icon">${file[0]}</span><b>${safe(file[1])}</b></span><span class="hd-meta">${safe(file[2])}</span><span class="hd-meta">${safe(file[3])}</span></button>`).join('')}</div>`; }
+  function heading(title, subtitle) { return `<div class="hd-heading"><div><h1>${title}</h1><p>${subtitle}</p></div><div class="hd-view"><button type="button" data-view="list" aria-pressed="${model.view === 'list'}">☷</button><button type="button" data-view="grid" aria-pressed="${model.view === 'grid'}">▦</button></div></div>`; }
+  function quietLibrary(title = 'Personal Library') { return `${heading(title, title === 'Shared Library' ? 'A place for both Members' : 'Everything that belongs to you')}${folders()}<div class="hd-section-head"><h2>Files</h2><button type="button">Name⌄</button></div>${fileRows(files)}`; }
+  function householdHome() { return `${heading('Good morning', 'Your household files, right where you left them')}<div class="hd-rooms"><button type="button" class="hd-room" data-go="browse"><span class="hd-room-art">◫</span><div><h2>Personal Library</h2><p>Private to you · 126 items</p></div></button><button type="button" class="hd-room shared" data-go="shared"><span class="hd-room-art">♡</span><div><h2>Shared Library</h2><p>For both Members · 48 items</p></div></button></div><div class="hd-section-head"><h2>Recently opened</h2><button type="button">See all</button></div><div class="hd-recents">${files.slice(0,3).map(f => `<button type="button" class="hd-recent" data-file="${safe(f[1])}"><span class="hd-thumb">${f[0]}</span><strong>${safe(f[1])}</strong><small class="hd-meta">${f[2]}</small></button>`).join('')}</div>`; }
+  function focusedCanvas() { const selectionLabel = model.selected.length === 1 ? model.selected[0] : `${model.selected.length} Files selected`; return `${heading('Personal Library', 'Household documents  ›  Travel')}<div class="hd-split"><div>${folders()}<div class="hd-section-head"><h2>Files</h2><button type="button">Name⌄</button></div>${fileRows(files)}</div><aside class="hd-preview-card"><div class="hd-thumb">${model.selected.length === 1 ? '📄' : '✓'}</div><h2>${safe(selectionLabel)}</h2><p>${model.selected.length === 1 ? 'PDF · 2.1 MB<br>Updated August 10' : 'Choose an action for this selection'}</p><div class="hd-actions">${model.selected.length === 1 ? '<button type="button" class="hd-action primary" data-action="preview">Open</button>' : ''}<button type="button" class="hd-action" data-action="download">Download</button></div></aside></div>`; }
+  function stateContent() {
+    if (model.screen === 'home') return householdHome();
+    if (model.screen === 'recent') return `${heading('Recent', 'Files you opened lately')}<div class="hd-section-head"><h2>Files</h2><button type="button">Last opened⌄</button></div>${fileRows(files)}`;
+    if (model.screen === 'empty') return `${heading('New Folder', 'Personal Library  ›  New Folder')}<div class="hd-state"><div><span class="hd-file-icon" style="margin:auto">▰</span><strong>This Folder is ready</strong><span>Add Files whenever you like.</span><br><button type="button" class="hd-action primary" data-action="upload" style="margin-top:14px">Add Files</button></div></div>`;
+    if (model.screen === 'error') return `${heading('Personal Library', 'Everything that belongs to you')}<div class="hd-state"><div><span class="hd-file-icon" style="margin:auto">↻</span><strong>Home Drive is taking a moment</strong><span>Your Files are safe. Check your connection and try again.</span><br><button type="button" class="hd-action" data-action="retry" style="margin-top:14px">Try again</button></div></div>`;
+    if (model.screen === 'recycle') return `${heading('Recycle Bin', 'Items stay here for 30 days')}<div class="hd-actions" style="margin-bottom:12px"><button type="button" class="hd-action primary" data-action="restore">Restore</button><button type="button" class="hd-action">Delete permanently</button></div>${fileRows(recycled)}`;
+    const title = model.screen === 'shared' ? 'Shared Library' : 'Personal Library';
+    if (model.variant === 'B') return model.screen === 'shared' ? quietLibrary(title) : householdHome();
+    if (model.variant === 'C') return focusedCanvas();
+    return quietLibrary(title);
+  }
+  function overlays() {
+    let html = '';
+    if (model.screen === 'upload') html += `<section class="hd-upload" role="status"><div class="hd-upload-head">Adding 2 Files</div><div class="hd-upload-row"><span>holiday-video.mp4</span><span>64%</span><div class="hd-progress"><i></i></div></div><div class="hd-upload-row"><span>archive.zip</span><button type="button" class="hd-action" data-action="retry-upload">Resume</button><small class="hd-meta">Connection paused · progress saved</small></div></section>`;
+    if (model.screen === 'preview') html += `<section class="hd-overlay"><div class="hd-overlay-head"><button type="button" data-go="browse">← Back</button><strong>Passport scans.pdf</strong><button type="button" data-action="download">Download</button><button type="button">•••</button></div><div class="hd-doc-wrap"><article class="hd-doc"><h2>Travel document</h2><p>Supported Files open in a quiet, focused preview.</p><p>The original remains ready to download.</p></article></div></section>`;
+    if (model.toast) html += `<div class="hd-toast" role="status">${safe(model.toast)}</div>`;
+    return html;
+  }
+  function login() { return `<div class="hd-login-wrap"><section class="hd-login"><span class="hd-mark">◆</span><h1>Welcome home</h1><p>Your household’s private place for Files and memories.</p><button type="button" class="hd-google" data-action="signin"><span class="hd-google-mark">G</span>Continue with Google</button><div class="hd-invite-note"><i>◇</i><span>Home Drive is invite-only. Continue with the Google account that was invited as a Member.</span></div></section></div>`; }
+  function render() {
+    frame.classList.toggle('is-phone', model.device === 'phone');
+    const variant = variants.find(v => v.key === model.variant);
+    document.getElementById('hd-calm-label').innerHTML = `${variant.key} — ${variant.name}<small>${variant.note}</small>`;
+    frame.innerHTML = model.screen === 'signin' ? login() : `<div class="hd-app variant-${model.variant.toLowerCase()}">${sidebar()}<section class="hd-content">${topbar()}<main class="hd-page">${stateContent()}</main></section>${mobileNav()}${overlays()}</div>`;
+    root.querySelectorAll('[data-device]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.device === model.device)));
+  }
+  function changeVariant(delta) { const index = variants.findIndex(v => v.key === model.variant); model.variant = variants[(index + delta + variants.length) % variants.length].key; render(); }
+  document.getElementById('hd-calm-prev').addEventListener('click', () => changeVariant(-1));
+  document.getElementById('hd-calm-next').addEventListener('click', () => changeVariant(1));
+  statePicker.addEventListener('change', event => { model.screen = event.target.value; model.toast = ''; render(); });
+  root.addEventListener('click', event => {
+    const device = event.target.closest('[data-device]'); if (device) { model.device = device.dataset.device; render(); return; }
+    const view = event.target.closest('[data-view]'); if (view) { model.view = view.dataset.view; render(); return; }
+    const go = event.target.closest('[data-go]'); if (go) { model.screen = go.dataset.go; statePicker.value = model.screen; model.toast = ''; render(); return; }
+    const file = event.target.closest('[data-file]'); if (file) { const name = file.dataset.file; model.selected = model.selected.includes(name) ? model.selected.filter(item => item !== name) : [...model.selected, name]; model.toast = ''; render(); return; }
+    const action = event.target.closest('[data-action]'); if (!action) return;
+    const downloadLabel = model.selected.length === 1 ? model.selected[0] : `${model.selected.length} Files`;
+    const map = { upload:['upload',''], preview:['preview',''], download:[model.screen,`Downloading ${downloadLabel}`], restore:['browse','Restored to its previous Folder'], retry:['browse','Connected'], 'retry-upload':['upload','Upload resumed from 64%'], signin:['home','Signed in'] };
+    const next = map[action.dataset.action] || [model.screen,'']; model.screen = next[0]; model.toast = next[1]; statePicker.value = model.screen; render();
+  });
+  document.addEventListener('keydown', event => { const tag = document.activeElement && document.activeElement.tagName; if (!root.isConnected || !['ArrowLeft','ArrowRight'].includes(event.key) || ['INPUT','SELECT','TEXTAREA'].includes(tag)) return; changeVariant(event.key === 'ArrowRight' ? 1 : -1); });
+  render();
+})();
+</script>
