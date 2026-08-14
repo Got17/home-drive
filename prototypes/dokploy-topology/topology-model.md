@@ -1,59 +1,57 @@
-# Home Drive — Dokploy Topology & Resource Allocation Model
+# Home Drive — Dokploy Topology & Resource Allocation Model (Empirical Server Grounded)
 
-## Host Constraints & Baseline Budget
+## Host System Baseline (Observed from Server `free -h` and `docker ps`)
 
-- **Host Hardware**: Ubuntu Home Server (3 GB usable RAM = 3,072 MiB, 512 GB NVMe storage).
-- **System Reserved Memory (OS + Docker + Dokploy + Traefik + Cloudflared)**: ~768 MiB.
-- **Usable Home Drive Application RAM Pool**: ~2,304 MiB.
+- **Host Hardware**: Ubuntu Home Server (3.0 GiB total RAM, 3.3 GiB Swap, 512 GB NVMe storage).
+- **Current Running Services (Dokploy Infrastructure)**:
+  1. `dokploy-traefik` (`traefik:v3.6.7`) — Ports 80, 443
+  2. `dokploy.1...` (`dokploy/dokploy:v0.29.14`) — Host Port 3000
+  3. `dokploy-postgres.1...` (`postgres:16`) — Internal DB for Dokploy
+  4. `selfhost-miniostorage-...` (`minio/minio:latest`) — Independent MinIO storage container
+- **Observed Memory Footprint**:
+  - Used Memory: **1.6 GiB**
+  - Buffers / Cache: **1.1 GiB**
+  - Available Memory for Home Drive App Stack: **~1.3 GiB (1,330 MiB)**
 
 ---
 
 ## Container Resource Limits & Allocation Breakdown
 
-| Service | Role | CPU Limit | Memory Limit (Hard) | Memory Reservation | Memory Tuning / Notes |
+To fit safely within the **1.3 GiB available RAM headroom** while preserving a ~300 MiB safety buffer for kernel cache and peak spikes:
+
+| Service | Role | Memory Limit (Hard) | Memory Limit (Soft / Tuned) | Memory Reservation | Host / Port Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`frontend`** | Next.js Standalone UI | 0.75 cores | 512 MiB | 128 MiB | Node.js standalone server (~80 MiB idle, ~250 MiB peak rendering) |
-| **`backend`** | Go stateless API | 1.0 cores | 384 MiB | 96 MiB | `GOMEMLIMIT=320MiB`, `GOMAXPROCS=2`, zero-buffer HTTP range streaming |
-| **`postgres`** | Metadata DB | 0.75 cores | 384 MiB | 128 MiB | `shared_buffers=64MB`, `work_mem=4MB`, `max_connections=25` |
-| **`minio`** | Object Storage | 1.0 cores | 512 MiB | 192 MiB | Private internal network only; ~160 MiB idle, ~350 MiB peak chunk proxy |
-| **TOTALS** | **App Stack Container Limits** | **3.0 cores max** | **1,843.2 MiB** | **544 MiB** | **Leaves ~460.8 MiB operating headroom in App RAM pool** |
+| **`homedrive-frontend`** | Next.js Standalone UI | 384 MiB | — | 128 MiB | Traefik routes domain to internal container port 3000 (no host port 3000 binding to avoid collision with Dokploy UI) |
+| **`homedrive-backend`** | Go stateless API | 384 MiB | `GOMEMLIMIT=320MiB` | 96 MiB | Interacts with MinIO and Postgres over private Docker bridge |
+| **`homedrive-postgres`** | Metadata DB | 256 MiB | `shared_buffers=48MB`, `max_connections=20` | 96 MiB | Isolated metadata DB container for Home Drive app |
+| **`minio`** (Existing) | Object Storage | ~(Existing ~200M) | — | — | External Dokploy managed service; remove public host port bindings (9000/9001) or bind to `127.0.0.1` |
+| **TOTAL APP LIMITS** | **Home Drive Stack** | **1,024 MiB** | — | **320 MiB** | **Leaves ~300 MiB headroom within 1.3 GiB available memory** |
 
 ---
 
-## Exposure & Network Boundaries
+## Exposure & Exposure Boundaries
 
 ```
-[ Internet Client ]
-       │  (HTTPS / Cloudflare Tunnel)
-       ▼
- [ Cloudflared / Traefik (Dokploy) ]
-       │
-       ├──── Host: drive.home.example.com ────> [ homedrive-frontend ] (Port 3000)
-       │
-       └──── Path: /api/* ────────────────────> [ homedrive-backend ]  (Port 8080)
-                                                        │
-                                      ┌─────────────────┴─────────────────┐
-                                      │ Private Docker Net (internal:true)│
-                                      ▼                                   ▼
-                             [ homedrive-postgres ]              [ homedrive-minio ]
-                              (5432 - NO PUBLIC EXPOSURE)       (9000/9001 - NO PUBLIC EXPOSURE)
+[ Cloudflare Tunnel / Public Internet ]
+                 │
+                 ▼
+     [ dokploy-traefik (Ports 80/443) ]
+                 │
+                 ├───── drive.home.example.com ──────> [ homedrive-frontend ] (Container port 3000)
+                 │
+                 └───── /api/* ──────────────────────> [ homedrive-backend ]  (Container port 8080)
+                                                              │
+                                            ┌─────────────────┴─────────────────┐
+                                            │ Private Dokploy Bridge Network    │
+                                            ▼                                   ▼
+                               [ homedrive-postgres ]                  [ minio (Existing) ]
+                               (Port 5432 - NO PUBLIC EXPOSURE)        (Port 9000 - NO PUBLIC EXPOSURE)
 ```
 
-1. **Publicly Exposed Services**:
-   - `frontend` (Next.js): Exposed via Traefik router on `drive.home.example.com`.
-   - `backend` (Go API): Exposed via Traefik router on `drive.home.example.com/api/*` (or proxied via Next.js routes).
+1. **Public Exposure (Traefik + Cloudflare Tunnel)**:
+   - `homedrive-frontend`: `drive.home.example.com`
+   - `homedrive-backend`: `drive.home.example.com/api/*`
 
-2. **Strictly Private Services (Zero External Access)**:
-   - `postgres`: Internal bridge network only (`internal-net`). Port 5432 is NOT bound to host interface or Traefik.
-   - `minio`: Internal bridge network only (`internal-net`). Ports 9000 (S3 API) and 9001 (Console) are NOT bound to host interface or Traefik. The browser NEVER receives MinIO credentials or endpoints.
-
----
-
-## Health Checks & Restart Behavior
-
-- **Restart Policy**: `restart: unless-stopped` across all 4 containers.
-- **Health Checks**:
-  - `postgres`: `pg_isready -U homedrive` (10s interval)
-  - `minio`: `mc ready local` (15s interval)
-  - `backend`: `curl -f http://localhost:8080/health` (10s interval)
-  - `frontend`: Node HTTP check on `/api/health` (15s interval)
+2. **Strictly Private Infrastructure (No Host or Public Port Bindings)**:
+   - `homedrive-postgres`: Port 5432 accessible ONLY within internal docker network.
+   - `minio`: S3 API (9000) and Console (9001) unexposed from public internet / Cloudflare; accessible only by `homedrive-backend` via docker network or localhost loopback.
