@@ -1,8 +1,12 @@
-/* Hallmark · pre-emit critique: P5 H4 E4 S5 R5 V4 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V4 */
 
 # Quiet Library Shell Hallmark Prototype
 
 Issue: [Prototype the first-phase Quiet Library shell UI with Hallmark](https://github.com/Got17/home-drive-planning/issues/30)
+
+## Revision Note
+
+This revision supersedes the earlier cobalt `frame` / `rail` / `sheet` prototype. The rejected direction felt too generic and visually cold, so this pass uses the grilling decisions as the design contract: Google Drive-familiar information architecture, warmer private-library surfaces, muted teal accent, no fake Library actions, and first-class light/dark/system themes.
 
 ## Pre-flight Findings
 
@@ -10,9 +14,9 @@ Issue: [Prototype the first-phase Quiet Library shell UI with Hallmark](https://
 - Palette: none detected. No existing token system is present in `home-drive-web`.
 - Motion: none detected. No motion library is installed because the web scaffold does not exist yet.
 - Spacing: none detected. No Tailwind or CSS spacing scale exists yet.
-- Framework: planned Next.js App Router, but not yet scaffolded. The binding structure is the decision in [Decide the initial web scaffold and Quiet Library shell boundary](https://github.com/Got17/home-drive-planning/issues/25).
+- Framework: planned Next.js App Router, but not yet scaffolded. The binding structure remains the decision in [Decide the initial web scaffold and Quiet Library shell boundary](https://github.com/Got17/home-drive-planning/issues/25).
 
-Hallmark will preserve the planning decision from issue 25: App Router, `(auth)` and `(app)` route groups, `/me` auth-state loading, structured API sign-in/sign-out boundaries, quiet desktop/mobile shell responsibilities, and honest empty states.
+Hallmark preserves the issue 25 boundary: App Router, `(auth)` and `(app)` route groups, `/me` auth-state loading, API-owned sign-in/sign-out, desktop/mobile shell responsibilities, and honest empty states.
 
 ## Prototype
 
@@ -20,9 +24,12 @@ Open [quiet-library-shell-prototype.html](quiet-library-shell-prototype.html) di
 
 It supports:
 
-- `?variant=frame`: recommended direction.
-- `?variant=rail`: denser desktop-first alternative.
-- `?variant=sheet`: mobile-first alternative.
+- `?variant=drive`: Google Drive-like shell rhythm, tuned warmer and simpler.
+- `?variant=library`: warmer personal-library direction with shelf-like ghost structure.
+- `?variant=manager`: minimal file-manager direction with denser row ghosts.
+- `?theme=system`: default, follows OS preference.
+- `?theme=light`: warm light theme.
+- `?theme=dark`: practical warm charcoal theme.
 - `?state=shell`: authenticated empty Library shell.
 - `?state=signin`: signed-out sign-in screen.
 - `?state=loading`: auth-state loading.
@@ -31,40 +38,41 @@ It supports:
 
 ## Hallmark Direction
 
-- Genre: modern-minimal, adapted from product marketing into an authenticated app surface.
+- Genre: product workbench, adapted to an authenticated app surface.
 - Macrostructure: Workbench. The shell is judged by the product surface itself, not by a hero or marketing sequence.
-- Theme: Cobalt-leaning cool light system, softened for a private household file Library.
-- Navigation: app-native desktop sidebar plus mobile drawer, not a landing-page nav.
-- Footer: none inside the authenticated app shell. Public auth screens use a single-line support/legal footer only.
-- Enrichment: none. Real Library content is out of scope, and fake file rows would mislead the implementation.
-- Motion: motion-cut except drawer/menu transitions, button press feedback, and skeleton shimmer for loading.
+- Theme: custom Drive-familiar warm private library.
+- Accent: muted teal/blue-green, restrained to active state, focus, theme selection, and primary auth action.
+- Navigation: app-native desktop sidebar plus mobile top bar and drawer.
+- Footer: none inside the authenticated app shell. Public auth screens use only a quiet single-line footer.
+- Enrichment: ghost folder/file/row shapes only. Real Library content is out of scope, and fake file rows would mislead implementation.
+- Motion: button press feedback, menu/drawer entrance, and skeleton shimmer only; reduced-motion collapses movement.
 
-## Recommended Variant
+## Recommended Direction
 
-Use `frame` as the implementation direction.
+Use `drive` as the implementation baseline, with selective warmth from `library`.
 
 Why:
 
-- It gives the product a calm, owned frame without cloning full Google Drive chrome.
-- The left sidebar holds only first-phase destinations: Personal Library and Shared Library.
-- The top bar stays quiet: current Library title, Member menu, and sign-out access.
-- The empty Library area is honest. It communicates readiness without sample Files, Folders, Uploads, previews, Recycle Bin, search, or storage widgets.
-- Mobile collapses to a top bar plus drawer without inventing a bottom add/upload action.
+- It borrows the layout muscle memory people already have from Google Drive without cloning future functionality.
+- It keeps the first-phase left nav honest: Personal Library and Shared Library only.
+- It reserves top-bar rhythm for title, breadcrumb/location, and Member menu, without showing fake search.
+- The empty surface is grid-first and ready-looking without inventing File, Folder, Upload, preview, Recycle Bin, search, or storage affordances.
+- Mobile collapses to a top app bar and drawer, not a bottom nav or fake create action.
 
 ## Visual Language
 
-- Paper: cool off-white, not pure white.
-- Ink: cool charcoal, not pure black.
-- Accent: one restrained cobalt signal for active Library, focus rings, and primary auth action.
-- Type: Space Grotesk for display/wordmark, Inter for body/UI, JetBrains Mono for short state labels.
-- Radius: 8px or less for app surfaces; avoid pill-heavy app chrome except compact utility controls.
-- Borders: hairlines carry structure. Shadows are minimal and only used where a surface must float.
+- Paper: warm off-white in light mode, warm charcoal in dark mode; no pure white or pure black base.
+- Ink: tinted charcoal/light ink pairs chosen for contrast.
+- Accent: muted teal with low area coverage.
+- Type: Bricolage Grotesque for product display, Geist for UI/body, Geist Mono only for the compact Home Drive mark and state labels.
+- Radius: 8px or less for app surfaces.
+- Borders: hairlines carry structure. Shadows only appear on floating menus or auth cards.
 
 ## Screen Decisions
 
 ### Sign-in
 
-The screen should be quiet and direct: Home Drive identity, one sentence about private household storage, and one primary action, `Sign in with Google`. The button navigates to the API OAuth start route; Next.js does not own the OAuth exchange.
+The screen is quiet and direct: Home Drive identity, one sentence about private household storage, and one primary action, `Sign in with Google`. The button navigates to the API OAuth start route; Next.js does not own the OAuth exchange.
 
 ### Signed Out
 
@@ -72,11 +80,11 @@ A normal `/me` `401 unauthenticated` is not an error. It should render or redire
 
 ### Auth Error
 
-OAuth/auth-return errors get a dedicated recoverable screen with a plain explanation, a retry sign-in action, and no humor. Include request ID only when the API provides one.
+OAuth/auth-return errors get a dedicated recoverable screen with a plain explanation and retry sign-in action. Include request ID only when the API provides one.
 
 ### Loading
 
-The authenticated shell should show a stable frame and skeleton regions while `/me` resolves. Avoid a centered spinner-only page because it hides the app shape and causes a perceptual jump.
+The authenticated shell shows a stable frame and skeleton regions while `/me` resolves. Avoid a centered spinner-only page because it hides the app shape and causes a perceptual jump.
 
 ### Authenticated Shell
 
@@ -91,11 +99,11 @@ Library is ready
 Your Home Drive shell is connected. Files and folders will appear here when Library storage is added.
 ```
 
-No fake file names, sample folder rows, disabled upload buttons, search boxes, grid/list toggles, storage gauges, or Recycle Bin affordances.
+No fake file names, sample folder labels, disabled upload buttons, search boxes, grid/list toggles, storage gauges, or Recycle Bin affordances.
 
 ### Member Menu and Sign-out
 
-The Member menu should show the Member name/email, a small signed-in status line, and `Sign out`. Sign-out is a structured mutation: fetch/use CSRF, call `POST /api/v1/auth/logout`, then redirect to `/sign-in`. Repeated/expired logout still lands cleanly on sign-in.
+The Member menu shows the Member name/email, theme choices (`System`, `Light`, `Dark`), and `Sign out`. Sign-out remains a structured mutation: fetch/use CSRF, call `POST /api/v1/auth/logout`, then redirect to `/sign-in`. Repeated/expired logout still lands cleanly on sign-in.
 
 ## Next.js Structure Pointer
 
@@ -125,6 +133,5 @@ src/server/auth.ts
 - No three-column marketing feature grid.
 - No gradient text, purple-blue hero, orb decoration, or fake browser/device chrome.
 - Interactive elements define hover, focus-visible, active, disabled, loading, error, and success styling hooks.
-- Prototype CSS uses named tokens and OKLCH values at the token layer.
-- Root uses `overflow-x: clip`, and the prototype is designed for 320px, 375px, 414px, 768px, and desktop widths.
-
+- Prototype CSS uses named tokens; OKLCH values live in `quiet-library-shell-tokens.css`.
+- Root uses `overflow-x: clip`, and the prototype is verified at 320px, 375px, 414px, 768px, and desktop widths across light/dark/system cases.

@@ -12,13 +12,17 @@ const prototypeUrl = pathToFileURL(
 
 const widths = [320, 375, 414, 768, 1280];
 const cases = [
-  "?variant=frame&state=shell",
-  "?variant=rail&state=shell",
-  "?variant=sheet&state=shell",
-  "?variant=frame&state=signin",
-  "?variant=frame&state=loading",
-  "?variant=frame&state=auth-error",
-  "?variant=frame&state=unexpected",
+  "?variant=drive&theme=light&state=shell",
+  "?variant=drive&theme=dark&state=shell",
+  "?variant=drive&theme=system&state=shell",
+  "?variant=library&theme=light&state=shell",
+  "?variant=library&theme=dark&state=shell",
+  "?variant=manager&theme=light&state=shell",
+  "?variant=manager&theme=dark&state=shell",
+  "?variant=drive&theme=light&state=signin",
+  "?variant=drive&theme=dark&state=loading",
+  "?variant=library&theme=dark&state=auth-error",
+  "?variant=manager&theme=dark&state=unexpected",
 ];
 
 const executablePath = [
@@ -46,15 +50,22 @@ for (const width of widths) {
       bodyTextLength: document.body.innerText.trim().length,
       scrollWidth: document.documentElement.scrollWidth,
       clientWidth: document.documentElement.clientWidth,
+      bodyWidth: document.body.scrollWidth,
+      viewportWidth: window.innerWidth,
+      emptyTitle: document.querySelector("#empty-title")?.textContent || "",
     }));
 
     if (result.bodyTextLength < 50) {
       failures.push(`${width} ${query}: blank-ish body`);
     }
 
-    if (result.scrollWidth > result.clientWidth + 1) {
+    if (query.includes("state=shell") && result.emptyTitle !== "Library is ready") {
+      failures.push(`${width} ${query}: missing empty-state title`);
+    }
+
+    if (result.scrollWidth > result.clientWidth + 1 || result.bodyWidth > result.viewportWidth + 1) {
       failures.push(
-        `${width} ${query}: horizontal overflow ${result.scrollWidth}>${result.clientWidth}`,
+        `${width} ${query}: horizontal overflow document ${result.scrollWidth}>${result.clientWidth}, body ${result.bodyWidth}>${result.viewportWidth}`,
       );
     }
   }
