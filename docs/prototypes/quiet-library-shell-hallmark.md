@@ -6,7 +6,7 @@ Issue: [Prototype the first-phase Quiet Library shell UI with Hallmark](https://
 
 ## Revision Note
 
-This revision supersedes the earlier cobalt `frame` / `rail` / `sheet` prototype. The rejected direction felt too generic and visually cold, so this pass uses the grilling decisions as the design contract: Google Drive-familiar information architecture, warmer private-library surfaces, muted teal accent, no fake Library actions, and first-class light/dark/system themes.
+This revision supersedes the earlier cobalt `frame` / `rail` / `sheet` prototype. The rejected direction felt too generic and visually cold, so this pass uses the grilling decisions as the design contract: Google Drive-familiar information architecture, warmer private-library surfaces, muted teal accent, no fake Library actions, first-class light/dark/system themes, and a Member-controlled grid/list Library view.
 
 ## Pre-flight Findings
 
@@ -30,6 +30,8 @@ It supports:
 - `?theme=system`: default, follows OS preference.
 - `?theme=light`: warm light theme.
 - `?theme=dark`: practical warm charcoal theme.
+- `?view=grid`: compact Folders plus first-page File preview surfaces.
+- `?view=list`: denser Google Drive-like row layout.
 - `?state=shell`: authenticated empty Library shell.
 - `?state=signin`: signed-out sign-in screen.
 - `?state=loading`: auth-state loading.
@@ -44,7 +46,7 @@ It supports:
 - Accent: muted teal/blue-green, restrained to active state, focus, theme selection, and primary auth action.
 - Navigation: app-native desktop sidebar plus mobile top bar and drawer.
 - Footer: none inside the authenticated app shell. Public auth screens use only a quiet single-line footer.
-- Enrichment: ghost folder/file/row shapes only. Real Library content is out of scope, and fake file rows would mislead implementation.
+- Enrichment: compact Folder ghosts, row ghosts, and File preview surfaces. File previews stand in for the first page of real file content; the prototype does not invent file names or document contents.
 - Motion: button press feedback, menu/drawer entrance, and skeleton shimmer only; reduced-motion collapses movement.
 
 ## Recommended Direction
@@ -56,7 +58,7 @@ Why:
 - It borrows the layout muscle memory people already have from Google Drive without cloning future functionality.
 - It keeps the first-phase left nav honest: Personal Library and Shared Library only.
 - It reserves top-bar rhythm for title, breadcrumb/location, and Member menu, without showing fake search.
-- The empty surface is grid-first and ready-looking without inventing File, Folder, Upload, preview, Recycle Bin, search, or storage affordances.
+- The Library surface supports grid and list views. Grid keeps Folders compact and gives Files the larger first-page preview treatment; list uses denser rows.
 - Mobile collapses to a top app bar and drawer, not a bottom nav or fake create action.
 
 ## Visual Language
@@ -99,7 +101,16 @@ Library is ready
 Your Home Drive shell is connected. Files and folders will appear here when Library storage is added.
 ```
 
-No fake file names, sample folder labels, disabled upload buttons, search boxes, grid/list toggles, storage gauges, or Recycle Bin affordances.
+No fake file names, sample folder labels, disabled upload buttons, search boxes, storage gauges, or Recycle Bin affordances.
+
+### Grid/List View
+
+Members can switch between grid and list display, similar to Google Drive. This is a view preference for the shell, not a route change.
+
+- Grid: Folders should be compact and not consume the same area as Files.
+- Grid: Files should use a first-page preview surface once real content exists.
+- List: Files and Folders should collapse to dense rows for scanning.
+- Prototype previews remain unlabeled and content-neutral until real Library data exists.
 
 ### Member Menu and Sign-out
 
@@ -129,9 +140,10 @@ src/server/auth.ts
 ## Slop Test Summary
 
 - No invented metrics or fake proof.
-- No fake Files, Folders, Uploads, previews, Recycle Bin, search, or storage widgets.
+- No fake file names, Uploads, Recycle Bin, search, or storage widgets.
+- Grid/list switching is included; File preview surfaces model where real first-page previews will render later.
 - No three-column marketing feature grid.
 - No gradient text, purple-blue hero, orb decoration, or fake browser/device chrome.
 - Interactive elements define hover, focus-visible, active, disabled, loading, error, and success styling hooks.
 - Prototype CSS uses named tokens; OKLCH values live in `quiet-library-shell-tokens.css`.
-- Root uses `overflow-x: clip`, and the prototype is verified at 320px, 375px, 414px, 768px, and desktop widths across light/dark/system cases.
+- Root uses `overflow-x: clip`, and the prototype is verified at 320px, 375px, 414px, 768px, and desktop widths across light/dark/system/view cases.
