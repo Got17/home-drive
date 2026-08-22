@@ -1,6 +1,6 @@
 # Home Drive
 
-Home Drive is a private file library for a household of no more than two people. It provides durable personal file storage through a Drive-like experience without aiming to reproduce every Google Drive capability.
+Home Drive is a private file library for a household. It provides durable personal file storage through a Drive-like experience without aiming to reproduce every Google Drive capability.
 
 ## Language
 
@@ -9,7 +9,7 @@ The private file library shared by the household's members.
 _Avoid_: Personal Google Drive, cloud
 
 **Member**:
-One of at most two people permitted to access Home Drive. Each Member has their own identity even when storage is shared.
+A person permitted to access Home Drive. Each Member has their own identity even when storage is shared.
 _Avoid_: Customer, tenant
 
 **Household Owner**:
